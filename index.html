@@ -1,0 +1,1014 @@
+<!doctype html>
+<html lang="th">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#078bbf">
+<title>HarborLand | BL Stock Scanner</title>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
+<style>
+:root{--ink:#12446b;--navy:#075983;--blue:#0588bd;--orange:#ff7036;--soft:#e9f9fe;--line:#c7e6f3;--muted:#64849a;--white:#fff;--good:#168153;--radius:24px}
+*{box-sizing:border-box}
+body{margin:0;background-color:#e8f9fc;background-image:radial-gradient(#bce8f0 1.2px,transparent 1.2px);background-size:25px 25px;color:var(--ink);font:15px/1.5 system-ui,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}
+button,input{font:inherit}
+button{cursor:pointer;border:0;border-radius:13px;font-weight:750;touch-action:manipulation;transition:background .16s,transform .14s,box-shadow .16s}
+button:active:not(:disabled){transform:scale(.97)}
+button:disabled{opacity:.48;cursor:not-allowed}
+button:focus-visible,input:focus-visible{outline:3px solid #fba66b;outline-offset:2px}
+svg{width:21px;height:21px;stroke-width:1.85;vertical-align:middle;flex-shrink:0}
+header{background:transparent}
+.top-shell{max-width:1060px;margin:auto;background:linear-gradient(130deg,#23b7de,#078bbf 65%,#067fb1);border-radius:0 0 27px 27px;padding:17px 22px;box-shadow:0 6px 0 #83d7e9,0 12px 24px #0498b525;border:1px solid #0b9fc9;border-top:0;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand-wrap{display:flex;align-items:center;gap:12px}
+.logo-mark{width:46px;height:46px;border-radius:17px;background:#fff1b9;border:3px solid #ffe479;box-shadow:0 4px 0 #067ba44d;display:grid;place-items:center}
+.logo-mark svg{stroke:#078cbf;width:29px;height:29px}
+.brand{font-size:23px;font-weight:930;letter-spacing:-.6px;line-height:1.15}
+.brand span{color:#fff}
+.sub{color:#dbf5ff;font-size:10.5px;font-weight:700;letter-spacing:.6px;margin-top:2px}
+.header-right{display:flex;align-items:center;gap:8px}
+.pill{display:flex;align-items:center;gap:6px;font-size:12px;background:#fff0a0;color:#0a4a6a;border:1px solid #f7df68;box-shadow:0 3px 0 #ffc336;font-weight:850;padding:8px 12px;border-radius:100px;white-space:nowrap}
+.pill:before{content:'';width:8px;height:8px;background:#ee8c29;border-radius:100%}
+.pill.live:before{background:#1eae74}
+.settings-btn{background:#ffffff24;border:1px solid #ffffff55;color:#fff;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:18px;box-shadow:0 3px 0 #067ba43d}
+main{max-width:1060px;margin:auto;padding:24px 18px 54px}
+.page-heading{display:flex;justify-content:space-between;align-items:center;margin:0 0 15px;gap:14px}
+.page-heading h1{font-size:29px;color:#10537b;font-weight:900;letter-spacing:-.5px;margin:0 0 4px;line-height:1.15}
+.page-heading p{margin:0;color:#41748e;font-size:14px}
+.location{display:flex;align-items:center;gap:6px;padding:9px 14px;background:#fffcef;border:1.5px solid #fce08a;border-radius:14px;color:#996d12;box-shadow:0 3px 0 #fbe19b;font-size:12px;font-weight:800;white-space:nowrap}
+.notice{font-size:13px;padding:11px 14px;border:1.5px solid #f9db80;background:#fffbe8;color:#8b651e;border-radius:14px;margin:0 0 15px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:650;box-shadow:0 3px 0 #f5e9ad80}
+.notice.line-warn{background:#fff4e5;border-color:#ffb74d;color:#8a4600;flex-wrap:wrap}
+.notice button,.notice a{background:#ff7036;color:#fff;text-decoration:none;font-weight:850;padding:8px 12px;border-radius:10px;font-size:12.5px;white-space:nowrap}
+.grid{display:grid;grid-template-columns:minmax(0,1.13fr) minmax(0,.87fr);gap:20px;align-items:start}
+.panel{background:#ffffffea;border:2px solid #cce8f2;border-radius:25px;box-shadow:0 5px 0 #c6e8f2,0 10px 26px #3099ba15;min-width:0;overflow:visible}
+.panel-header{padding:18px 20px 13px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:2px dashed #dcecf1}
+.panel-title{display:flex;align-items:center;gap:11px}
+.panel-title .panel-icon{width:40px;height:40px;display:grid;place-items:center;border-radius:14px;background:#dcf4fd;color:#0787ba;border:1px solid #c4e9fa}
+.panel h2{font-size:20px;line-height:1.3;margin:0;color:#13587c;font-weight:890;letter-spacing:-.3px}
+.panel-desc{font-size:12px;color:#688da1;margin:2px 0 0}
+.panel-body{padding:18px 20px 22px}
+.lookup-modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#ddf4fb;border:1.5px solid #c1e8f4;border-radius:18px;padding:5px;margin-bottom:14px}
+.lookup-mode{width:100%;border-radius:13px;display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;color:#54829b;background:transparent;font-size:14px;padding:9px;box-shadow:none}
+.lookup-mode.active{background:#fff;color:#098dbb;box-shadow:0 4px 0 #bfdeea;font-weight:850}
+.lookup-mode svg{width:21px;height:21px}
+.camera{background:#f1fcff;border:2px solid #9de0f0;margin-bottom:12px;border-radius:19px;display:none;overflow:hidden}
+.camera.on{display:block}
+.camera-actions{padding:12px;display:grid;gap:10px}
+.cam-toolbar{display:flex;gap:8px;align-items:center}
+.cam-live-btn{flex:1;background:linear-gradient(180deg,#ff8553,#ff6032);color:#fff;font-weight:850;padding:12px 10px;border-radius:13px;box-shadow:0 3px 0 #cf4e28}
+.cam-icon-btn{width:44px;height:44px;flex-shrink:0;display:grid;place-items:center;background:#e4f6fd;border:1.5px solid #b9e6f5;color:#0b7ba7;border-radius:13px;font-size:18px}
+.cam-icon-btn.on{background:#fff3c4;border-color:#f5c542;color:#996500}
+.cam-viewport{position:relative;margin:0 12px;background:#0a2538;border-radius:15px;overflow:hidden;border:2px solid #0e7ea8;min-height:220px;display:flex;align-items:center;justify-content:center}
+#reader{width:100%;overflow:hidden}
+#reader video{width:100%!important;height:auto!important;display:block;object-fit:cover}
+#reader>div:first-child{border:0!important}
+#qr-shaded-region{border-color:rgba(10,37,56,.4)!important}
+.cam-idle{color:#b7e5f7;font-size:13px;font-weight:700;text-align:center;padding:18px}
+.cam-reticle{position:absolute;inset:0;pointer-events:none;display:flex;align-items:center;justify-content:center}
+.cam-reticle-frame{position:relative;width:82%;height:48%;max-width:340px;border-radius:12px;box-shadow:0 0 0 999px rgba(7,28,44,.22)}
+.cam-reticle-frame span{position:absolute;width:22px;height:22px;border:3.5px solid #35e8ff}
+.c1{top:-2px;left:-2px;border-right:0!important;border-bottom:0!important;border-top-left-radius:10px}
+.c2{top:-2px;right:-2px;border-left:0!important;border-bottom:0!important;border-top-right-radius:10px}
+.c3{bottom:-2px;left:-2px;border-right:0!important;border-top:0!important;border-bottom-left-radius:10px}
+.c4{bottom:-2px;right:-2px;border-left:0!important;border-top:0!important;border-bottom-right-radius:10px}
+.cam-laser{position:absolute;left:6%;right:6%;height:3px;background:linear-gradient(90deg,transparent,#ff6a33,#ffe27a,#ff6a33,transparent);border-radius:99px;box-shadow:0 0 12px #ff7036;animation:camscan 1.8s ease-in-out infinite}
+@keyframes camscan{0%,100%{top:12%}50%{top:86%}}
+.cam-options{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 12px 0}
+.cam-file{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;background:#e4f6fd;color:#0b7ba7;font-weight:800;font-size:13px;padding:11px 8px;border:1.5px solid #b9e6f5;border-radius:13px;cursor:pointer;overflow:hidden}
+.cam-file input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+.camera-err{margin:10px 12px 0;padding:9px 11px;background:#fff6e4;border:1px solid #f9dca0;border-radius:12px;font-size:12.5px;color:#8d6321;white-space:pre-wrap;font-weight:650}
+.camera-err:empty{display:none}
+.camera-controls{padding:10px 12px 12px}
+.camera-controls button{width:100%}
+.lookup-search{background:#f5fcff;border:2px solid #a8dff0;border-radius:18px;padding:13px;margin:0 0 7px}
+.search-label{margin:0 0 8px;color:#087eab;font-weight:800;font-size:13px;display:flex;align-items:center;gap:7px}
+.search-label:before{content:'';width:9px;height:9px;border-radius:4px;background:#ffd15d}
+.search{display:flex;gap:8px;align-items:center}
+.input-wrap{display:flex;align-items:center;min-width:0;flex:1;border:1.5px solid #cfe5ed;background:#fff;border-radius:13px;padding:0 11px;gap:8px;color:#72a0b4}
+.input-wrap:focus-within{border-color:#1dadd7;box-shadow:0 0 0 3px #a6e6f555}
+.search input,.filter{width:100%;min-width:0;padding:12px 0;border:0;background:transparent;color:var(--ink);outline:0;font-size:14px}
+.search button{background:#128fc1;color:#fff;box-shadow:0 3px 0 #086f9c;border:1px solid #0985b9;border-radius:12px;padding:12px 14px;font-size:13px;white-space:nowrap}
+.secondary{background:#dcf3fb;color:#1584b3;border:1px solid #bfe8f7;border-radius:13px;box-shadow:0 3px 0 #c0e4f0;padding:10px 13px;font-size:13px;white-space:nowrap}
+.results{margin-top:10px;display:grid;gap:7px}
+.result{border:1.5px solid #c7e5f0;background:#fff;text-align:left;padding:12px;color:var(--ink);width:100%;border-radius:13px}
+.result:hover{border-color:var(--orange);background:#fff9f4}
+.result small{display:block;color:var(--muted);font-weight:500;margin-top:4px}
+.selection{margin-top:14px}
+.product{border:2px solid #a4dff0;background:#f3fcff;border-radius:21px;padding:15px;box-shadow:0 3px 0 #c4e8f1}
+.product-top{display:flex;gap:11px;align-items:flex-start}
+.product-icon{width:46px;height:46px;display:grid;place-items:center;background:#fff4c6;border:1px solid #ffdf77;border-radius:14px;color:#d28b22;flex-shrink:0}
+.product-info{min-width:0}
+.product h3{font-size:16px;line-height:1.35;margin:2px 0 4px;font-weight:830;color:#154f74;overflow-wrap:anywhere}
+.small{color:var(--muted);font-size:12px}
+.product-meta{font:11px/1.45 ui-monospace,monospace;color:#547f93;overflow-wrap:anywhere}
+.current{display:flex;justify-content:space-between;align-items:center;margin-top:13px;padding-top:11px;border-top:2px dashed #c7e7f1}
+.current span{font-weight:750;font-size:13px;color:#247497}
+.current strong{font-size:29px;line-height:1.1;color:#0a87b5;font-weight:900}
+.qty-label{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:800;margin:18px 0 9px;color:#195d82}
+.qty-label small{font-weight:500;color:#628ba0}
+.qty{display:flex;gap:9px;align-items:center}
+.qty button{background:#dcf5fd;border:1.5px solid #bae6f3;color:#0a83b3;box-shadow:0 3px 0 #b7e3ef;border-radius:14px;font-weight:900;width:52px;height:56px;font-size:27px;flex-shrink:0}
+.qty input{min-width:0;width:100%;height:56px;text-align:center;background:#fff;box-shadow:0 3px 0 #b8e7f2;border:2px solid #46b9e2;color:#0b5e88;border-radius:15px;font-size:32px;font-weight:950;appearance:textfield;-moz-appearance:textfield}
+.qty input::-webkit-inner-spin-button,.qty input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.quick{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:11px}
+.quick button{border-radius:11px;background:#fffbea;color:#a37414;border:1.5px solid #f8e195;box-shadow:0 3px 0 #fbe8ab;font-size:13px;padding:9px 3px}
+.quick button.active{background:#fff1af;border-color:#f1c352;color:#8a6214}
+.keypad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:16px 0 0}
+.key{min-height:48px;background:#fff;border:1.8px solid #c6e3ef;box-shadow:0 4px 0 #bfdfec;color:#104c75;font-size:24px;font-weight:900;line-height:1;border-radius:15px}
+.key:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #bfdfec}
+.key.clear{background:#fff0f0;color:#d14f65;border-color:#f6cbd4;box-shadow:0 4px 0 #f2c2d0;font-size:13px}
+.key.erase{background:#fffbdf;color:#a67b1f;border-color:#ffea91;box-shadow:0 4px 0 #f6e29b;font-size:15px}
+.summary{border:2px solid #fbdc94;background:#fff9e5;border-radius:16px;padding:12px 14px;margin:16px 0 13px;box-shadow:0 3px 0 #fae8b7;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.summary span{font-size:13px;font-weight:750;color:#946e26}
+.summary strong{font-size:22px;color:#bb791b;font-weight:900;white-space:nowrap}
+.save{width:100%;background:linear-gradient(180deg,#ff8553,#ff6032);border:1px solid #f65e2e;box-shadow:0 5px 0 #cb4922,0 9px 15px #f66a3240;border-radius:17px;min-height:56px;color:#fff;font-weight:900;font-size:17px;display:flex;align-items:center;justify-content:center;gap:7px}
+.next-scan-btn{width:100%;margin-top:10px;padding:13px;background:#e4f6fd;color:#087eab;border:1.5px solid #a9dff0;box-shadow:0 3px 0 #bfe6f3;border-radius:14px;font-weight:850;font-size:15px}
+.history-head{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+.filters{display:flex;gap:8px;margin:0 0 12px}
+.filter-chip{background:#f2fbfd;border:1.5px solid #cde9f4;color:#4d91ad;font-weight:800;box-shadow:0 2px 0 #d9eef5;padding:7px 13px;border-radius:100px;font-size:12px}
+.filter-chip.active{background:#d2f1fc;border-color:#addff0;color:#078bbb}
+.history-meta{display:flex;justify-content:space-between;align-items:center;margin:0 0 9px}
+.history-list{display:grid;gap:10px;max-height:650px;overflow:auto}
+.entry{padding:13px;border:1.5px solid #cfe8f2;border-radius:18px;background:#fff;box-shadow:0 3px 0 #d5ecf4}
+.entry.undo-entry{background:#fffbf5;border-color:#f0e1cf}
+.entry.reversed-entry{background:#fafbfd}
+.entrytop{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.entrytime{font-size:11px;color:var(--muted);font-weight:600}
+.delta{font-weight:850;font-size:17px;background:#dcf9e9;color:#168155;border:1px solid #bdebd5;padding:3px 9px;border-radius:10px;white-space:nowrap}
+.delta.undo{color:#b16a24;background:#fff0d4;border-color:#ffe0ad}
+.entry h3{font-size:14px;line-height:1.4;margin:7px 0 4px;color:#1e5b7f;font-weight:800;overflow-wrap:anywhere}
+.entry-bottom{display:flex;justify-content:space-between;align-items:center;gap:7px;margin-top:10px;padding-top:10px;border-top:1px dashed #d1e7ef}
+.balance{background:#e9f5fa;color:#34799b;padding:5px 9px;border-radius:10px;font-size:12px;font-weight:750;white-space:nowrap}
+.undo-btn{background:#ffefcc;color:#ae751a;border:1px solid #f9d78c;box-shadow:0 2px 0 #f7daa5;border-radius:10px;font-weight:800;padding:7px 10px;font-size:12px;white-space:nowrap}
+.reversed{color:#8494a4;font-size:12px;font-weight:650}
+.empty{background:#f1fbfe;border:2px dashed #bbdfeb;border-radius:20px;text-align:center;padding:28px 14px;color:var(--muted);font-size:13px}
+.status{white-space:pre-wrap;margin-top:10px;color:#52718d;font-size:12.5px}
+.status:empty{display:none}
+.status.err{color:#a22b2b;background:#fff1f1;padding:10px;border-radius:10px}
+.status.ok{font-weight:750;color:#188353}
+.hide{display:none!important}
+.bottom-nav{display:none}
+.dialog{border:2px solid #bbe8f5;border-radius:22px;width:min(92%,440px);padding:22px;color:var(--ink);box-shadow:0 8px 0 #7ac6dd60,0 16px 80px #106c9780}
+.dialog::backdrop{background:#102e4e80}
+.dialog h2{margin:0 0 8px;font-size:20px;color:#10537b}
+.dialog p{overflow-wrap:anywhere;margin:0 0 14px;color:var(--muted);font-size:13px}
+.field{display:grid;gap:5px;margin-bottom:12px}
+.field label{font-size:13px;font-weight:800;color:#125178}
+.field input{width:100%;padding:11px 12px;border:1.5px solid #b5dced;border-radius:12px;color:var(--ink);font-size:14px}
+.dialog-actions{display:flex;gap:9px;margin-top:14px}
+.dialog-actions button{flex:1;padding:12px}
+.dialog-confirm{background:#ff743d;color:#fff;box-shadow:0 3px 0 #cc522b}
+.dialog-cancel{background:#e1f4fc;color:#106b97;box-shadow:0 3px 0 #bae1ed}
+@media(max-width:740px){
+  .top-shell{margin:0 9px;padding:12px 13px;border-radius:0 0 21px 21px}
+  .brand{font-size:19px}
+  .logo-mark{width:38px;height:38px;border-radius:14px;border-width:2px}
+  .logo-mark svg{width:24px;height:24px}
+  .pill{font-size:10px;padding:6px 9px}
+  .settings-btn{width:34px;height:34px;font-size:16px}
+  main{padding:18px 10px calc(92px + env(safe-area-inset-bottom,0px))}
+  .page-heading{margin-bottom:11px;align-items:flex-start}
+  .page-heading h1{font-size:23px}
+  .page-heading p{font-size:12px}
+  .location{font-size:10px;padding:6px 9px}
+  .grid{display:block}
+  .grid[data-tab="scan"] #historyPanel,.grid[data-tab="history"] #scanPanel{display:none}
+  .panel{border-radius:21px}
+  .panel-header{padding:13px 13px 11px}
+  .panel-body{padding:12px 12px 16px}
+  .history-list{max-height:none}
+  .bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:10;display:flex;align-items:center;justify-content:center;gap:10px;padding:7px 15px calc(8px + env(safe-area-inset-bottom,0px));border-top:2px solid #c5e9f4;background:#effbff;box-shadow:0 -5px 24px #1536530d}
+  .nav-button{width:50%;max-width:190px;color:#5795b0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px;font-size:11px;font-weight:850;border-radius:16px}
+  .nav-button.active{background:#d5f4fd;color:#088dbd;box-shadow:0 3px 0 #b6e5f4}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="top-shell">
+    <div class="brand-wrap">
+      <div class="logo-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6M7 7v10m4-10v10m4-10v10m2-10v10"/></svg>
+      </div>
+      <div>
+        <div class="brand">Harbor<span>Land</span></div>
+        <div class="sub">BL STOCK SCANNER</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="pill" id="mode">กำลังเตรียม</div>
+      <button class="settings-btn" id="settingsBtn" type="button" title="ตั้งค่าการเชื่อมต่อ Google Sheet" aria-label="ตั้งค่า">⚙️</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="page-heading">
+    <div>
+      <h1>ตรวจนับสินค้า BL</h1>
+      <p>สแกนสดในหน้าหลัก · บวกยอดสะสมเข้า Google Sheet</p>
+    </div>
+    <div class="location">📍 CPN CHIANG MAI</div>
+  </div>
+
+  <div id="lineWarn" class="notice line-warn hide">
+    <span>เปิดอยู่ในแอป LINE ซึ่งอาจบล็อกสิทธิ์กล้อง กรุณากดเปิดใน Safari / Chrome</span>
+    <a id="openExternalBtn" href="#">เปิดในเบราว์เซอร์</a>
+  </div>
+
+  <div id="demoBanner" class="notice hide">
+    <span>ยังไม่ได้เชื่อม URL ของ Apps Script (อยู่ในโหมดทดลอง)</span>
+    <button id="setupApiBtn" type="button">ตั้งค่าเชื่อมต่อ</button>
+  </div>
+
+  <div class="grid" id="appGrid" data-tab="scan">
+    <section class="panel" id="scanPanel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <div class="panel-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6M8 7v10m4-10v10m4-10v10"/></svg>
+          </div>
+          <div>
+            <h2>สแกนและบวกยอด</h2>
+            <p class="panel-desc">เปิดกล้องสแกนสดหรือพิมพ์รหัส</p>
+          </div>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="lookup-modes" aria-label="วิธีเลือกสินค้า">
+          <button class="lookup-mode active" id="manualBtn" type="button" aria-pressed="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M6 9h2m3 0h2m3 0h2M6 12h2m3 0h2m3 0h2M8 16h8"/></svg> พิมพ์รหัส
+          </button>
+          <button class="lookup-mode" id="scanBtn" type="button" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 8V3h5m8 0h5v5m0 8v5h-5m-8 0H3v-5M7 7v10m3-10v10m4-10v10m3-10v10"/></svg> สแกนกล้องสด
+          </button>
+        </div>
+
+        <div class="camera" id="cameraBox">
+          <div class="camera-actions">
+            <div class="cam-toolbar">
+              <button class="cam-live-btn" id="liveScanBtn" type="button">⏹ หยุดกล้อง</button>
+              <button class="cam-icon-btn hide" id="torchBtn" type="button" title="ไฟฉาย" aria-label="เปิดปิดไฟฉาย">🔦</button>
+              <button class="cam-icon-btn on" id="soundBtn" type="button" title="เสียงบี๊บ" aria-label="เปิดปิดเสียงสแกน">🔊</button>
+            </div>
+          </div>
+          <div class="cam-viewport" id="camViewport">
+            <div id="reader"></div>
+            <div class="cam-idle" id="camIdle">กำลังเปิดกล้องหลัง...</div>
+            <div class="cam-reticle hide" id="camReticle">
+              <div class="cam-reticle-frame">
+                <span class="c1"></span><span class="c2"></span><span class="c3"></span><span class="c4"></span>
+                <div class="cam-laser"></div>
+              </div>
+            </div>
+          </div>
+          <div class="cam-options">
+            <label class="cam-file">📷 ถ่ายภาพ Barcode<input type="file" id="captureInput" accept="image/*" capture="environment"></label>
+            <label class="cam-file">🖼️ เลือกรูปจากเครื่อง<input type="file" id="photoInput" accept="image/*"></label>
+          </div>
+          <div class="camera-err" role="status" id="cameraError"></div>
+          <div class="camera-controls">
+            <button class="secondary" id="stopBtn" type="button">กลับไปพิมพ์รหัส</button>
+          </div>
+        </div>
+
+        <div class="lookup-search" id="lookupSearch">
+          <label class="search-label" for="searchInput">รหัส Barcode หรือชื่อสินค้า</label>
+          <form class="search" id="searchForm">
+            <div class="input-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
+              <input id="searchInput" placeholder="Barcode, รหัส SAP หรือชื่อสินค้า" autocomplete="off">
+            </div>
+            <button type="submit">ค้นหา</button>
+          </form>
+        </div>
+
+        <div id="searchStatus" class="status" role="status"></div>
+        <div id="results" class="results"></div>
+
+        <div id="selection" class="selection hide">
+          <div class="product">
+            <div class="product-top">
+              <div class="product-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m12 3 9 5v8l-9 5-9-5V8l9-5zm0 10 9-5m-9 5L3 8m9 5v8M7.5 5.5l9 5"/></svg>
+              </div>
+              <div class="product-info">
+                <div class="small">สินค้าที่เลือก</div>
+                <h3 id="productName"></h3>
+                <div id="productMeta" class="product-meta"></div>
+              </div>
+            </div>
+            <div class="current">
+              <span>ยอด BL ปัจจุบัน</span>
+              <strong id="currentBL">0</strong>
+            </div>
+          </div>
+
+          <label class="qty-label" for="amount"><span>จำนวนที่ต้องการบวก</span><small>ระบุจำนวนจริง</small></label>
+          <div class="qty">
+            <button id="minus" type="button" aria-label="ลดจำนวน">−</button>
+            <input id="amount" type="number" min="0.001" step="0.001" inputmode="decimal" value="1">
+            <button id="plus" type="button" aria-label="เพิ่มจำนวน">+</button>
+          </div>
+          <div class="quick" aria-label="เลือกจำนวนอย่างรวดเร็ว">
+            <button type="button" data-qty="1">1</button>
+            <button type="button" data-qty="5">5</button>
+            <button type="button" data-qty="10">10</button>
+            <button type="button" data-qty="20">20</button>
+            <button type="button" data-qty="50">50</button>
+          </div>
+          <div class="keypad" aria-label="แป้นกรอกจำนวนสินค้า">
+            <button type="button" class="key" data-key="1">1</button>
+            <button type="button" class="key" data-key="2">2</button>
+            <button type="button" class="key" data-key="3">3</button>
+            <button type="button" class="key" data-key="4">4</button>
+            <button type="button" class="key" data-key="5">5</button>
+            <button type="button" class="key" data-key="6">6</button>
+            <button type="button" class="key" data-key="7">7</button>
+            <button type="button" class="key" data-key="8">8</button>
+            <button type="button" class="key" data-key="9">9</button>
+            <button type="button" class="key clear" data-key="clear">ล้างค่า</button>
+            <button type="button" class="key" data-key="0">0</button>
+            <button type="button" class="key erase" data-key="back">⌫ ลบ</button>
+          </div>
+          <div class="summary">
+            <span>ยอด BL หลังบันทึก (ประมาณ)</span>
+            <strong id="projected">—</strong>
+          </div>
+          <button class="save" id="saveBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 5v14M5 12h14"/></svg>
+            <span id="saveLabel">บันทึกเพิ่มยอด BL</span>
+          </button>
+          <button class="next-scan-btn" id="nextScanBtn" type="button">📷 สแกนสินค้าถัดไป</button>
+        </div>
+        <div id="saveStatus" class="status" role="status"></div>
+      </div>
+    </section>
+
+    <section class="panel" id="historyPanel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <div class="panel-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          </div>
+          <div>
+            <h2>ประวัติการตรวจนับ</h2>
+            <p class="panel-desc">ตรวจสอบหรือย้อนรายการที่บวกผิด</p>
+          </div>
+        </div>
+        <button id="refreshBtn" class="secondary" type="button" aria-label="รีเฟรชประวัติ">↻</button>
+      </div>
+      <div class="panel-body">
+        <div class="history-head">
+          <div class="input-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
+            <input id="historyFilter" class="filter" placeholder="ค้นหา Barcode หรือชื่อสินค้า">
+          </div>
+        </div>
+        <div class="filters">
+          <button type="button" class="filter-chip active" id="allHistory">ทั้งหมด</button>
+          <button type="button" class="filter-chip" id="selectedHistory">สินค้าที่เลือก</button>
+        </div>
+        <div class="history-meta">
+          <div class="small" id="historyStatus" role="status"></div>
+          <div class="small">ล่าสุดก่อน</div>
+        </div>
+        <div id="historyList" class="history-list">
+          <div class="empty">ยังไม่มีประวัติการบันทึก</div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<nav class="bottom-nav" aria-label="เมนู">
+  <button type="button" class="nav-button active" id="navScan" aria-pressed="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6M8 7v10m4-10v10m4-10v10"/></svg>
+    ตรวจนับ
+  </button>
+  <button type="button" class="nav-button" id="navHistory" aria-pressed="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+    ประวัติ
+  </button>
+</nav>
+
+<dialog class="dialog" id="undoDialog">
+  <form method="dialog">
+    <h2>ย้อนรายการตรวจนับ?</h2>
+    <p id="undoDetails"></p>
+    <div class="dialog-actions">
+      <button value="cancel" class="dialog-cancel">ยกเลิก</button>
+      <button value="confirm" class="dialog-confirm">ยืนยันการย้อน</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="dialog" id="settingsDialog">
+  <form method="dialog" id="settingsForm">
+    <h2>ตั้งค่าเชื่อมต่อ Google Sheet</h2>
+    <p>นำ URL Web App (`/exec`) จาก Google Apps Script มาวางที่นี่ เพื่อให้หน้านี้สแกนกล้องสดและบันทึกยอด BL ได้ในหน้าเดียว</p>
+    <div class="field">
+      <label for="apiUrlInput">Apps Script Web App URL (/exec)</label>
+      <input id="apiUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec">
+    </div>
+    <div class="field">
+      <label for="staffNameInput">ชื่อพนักงาน (สำหรับบันทึกในประวัติ)</label>
+      <input id="staffNameInput" type="text" placeholder="เช่น M / P08">
+    </div>
+    <div class="field">
+      <label for="pinInput">รหัส PIN (ถ้าตั้งไว้ใน Script Properties)</label>
+      <input id="pinInput" type="password" inputmode="numeric" placeholder="เว้นว่างได้หากไม่ได้ตั้ง">
+    </div>
+    <div id="settingsStatus" class="status"></div>
+    <div class="dialog-actions">
+      <button type="button" id="closeSettingsBtn" class="dialog-cancel">ปิด</button>
+      <button type="button" id="saveSettingsBtn" class="dialog-confirm">บันทึกและทดสอบ</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+'use strict';
+// ถ้าต้องการฝัง URL ไว้ให้ทุกเครื่องไม่ต้องกรอกเอง ให้ใส่ลิงก์ Web App /exec ของ Apps Script ด้านล่าง:
+const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbxoUzhS2oIIGdyZ0JgqQtbWh6Be49ncq4gQwcoWEPylAqo8G1okpHkrE4_3U9bRIBD5EQ/exec';
+
+const $ = id => document.getElementById(id);
+const inGas = !!(window.google && google.script && google.script.run);
+const STORE_KEY = 'hbl-bl-scanner-cfg-v1';
+
+let cfg = { apiUrl: DEFAULT_API_URL, actor: '', pin: '' };
+try {
+  const saved = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
+  if (saved && typeof saved === 'object') {
+    cfg.apiUrl = saved.apiUrl || DEFAULT_API_URL || '';
+    cfg.actor = saved.actor || '';
+    cfg.pin = saved.pin || '';
+  }
+} catch {}
+
+// LINE in-app browser detection
+if (/Line\//i.test(navigator.userAgent)) {
+  $('lineWarn').classList.remove('hide');
+  const u = new URL(location.href);
+  u.searchParams.set('openExternalBrowser', '1');
+  $('openExternalBtn').href = u.toString();
+}
+
+const isLive = () => inGas || /^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec/.test(String(cfg.apiUrl || '').trim());
+
+let keypadFresh = true, imageReading = false, liveStarting = false;
+let selected = null, scanner = null, scanning = false, busy = false;
+let searchSeq = 0, historySeq = 0, request = null, undoRequests = {};
+let scanSoundOn = true, scanAudioCtx = null, scanTorchOn = false;
+let historyScope = 'all';
+
+const fmt = n => Number(n).toLocaleString('th-TH', { maximumFractionDigits: 3 });
+const uuid = () => window.crypto?.randomUUID?.() || (Date.now() + '-' + Math.random().toString(36).slice(2) + '-' + Math.random().toString(36).slice(2));
+
+const demos = [
+  { row: 2, material: '110000000000004', name: 'S&P Spaghetti With Carbonara Sauce 245g', barcode: '8850231800069', unit: 'EA', bl: 0, valid: true },
+  { row: 3, material: '110000000000005', name: 'S&P Spaghetti with Chicken Sauce 250g.', barcode: '8850231800106', unit: 'EA', bl: 0, valid: true },
+  { row: 500, material: '120000000001597', name: 'hbly Jelly Sticker Harby Santa', barcode: 'MCD9000081', unit: 'EA', bl: 0, valid: true },
+  { row: 586, material: '120000000001597', name: 'hbly Jelly Sticker T-Rex', barcode: 'MCD9000081', unit: 'EA', bl: 0, valid: true }
+];
+let demoHistory = [];
+try {
+  const saved = localStorage.getItem('harbor-bl-demo-v1');
+  if (saved !== null) demoHistory = JSON.parse(saved);
+  else {
+    const p = demos[0], now = Date.now();
+    demoHistory = [
+      { ...p, id: 'preview-demo-001', action: 'ADD', ref: '', delta: 5, before: 0, after: 5, time: new Date(now - 360000).toISOString(), actor: 'Preview' },
+      { ...p, id: 'preview-demo-002', action: 'ADD', ref: '', delta: 3, before: 5, after: 8, time: new Date(now - 180000).toISOString(), actor: 'Preview' }
+    ];
+  }
+} catch {}
+
+function demoTotal(p) {
+  return demoHistory.filter(a => a.row === p.row).reduce((s, a) => s + a.delta, 0);
+}
+function demoCall(method, args) {
+  const [p, n, id] = args;
+  const match = (a, q) => [a.barcode, a.material, a.name].some(v => v.toLowerCase().includes(String(q).toLowerCase()));
+  if (method === 'lookup') return demos.filter(a => match(a, p)).map(a => ({ ...a, bl: demoTotal(a) }));
+  if (method === 'history') return demoHistory.filter(a => match(a, p || '')).slice().reverse().map(a => ({ ...a, reversed: demoHistory.some(b => b.ref === a.id) }));
+  let a, delta, ref = '', action = 'ADD', rid = id;
+  if (method === 'addCount') { a = demos.find(x => x.row === p.row); delta = Number(n); }
+  else {
+    const o = demoHistory.find(x => x.id === p && x.action === 'ADD');
+    if (!o || demoHistory.some(x => x.ref === p)) throw Error('ไม่สามารถย้อนรายการนี้ได้');
+    a = demos.find(x => x.row === o.row); delta = -o.delta; ref = p; action = 'UNDO'; rid = n;
+  }
+  const old = demoHistory.find(x => x.id === rid);
+  if (old) return old;
+  const before = demoTotal(a);
+  const after = Math.round((before + delta) * 1000) / 1000;
+  if (after < 0 || !Number.isFinite(after)) throw Error('จำนวนไม่ถูกต้อง');
+  const rec = { ...a, id: rid, action, ref, delta, before, after, time: new Date().toISOString(), actor: cfg.actor || 'Demo' };
+  demoHistory.push(rec);
+  try { localStorage.setItem('harbor-bl-demo-v1', JSON.stringify(demoHistory)); } catch {}
+  return rec;
+}
+
+async function call(method, ...args) {
+  if (inGas) {
+    return new Promise((resolve, reject) => {
+      google.script.run.withSuccessHandler(resolve).withFailureHandler(e => reject(Error(e.message || String(e))))[method](...args);
+    });
+  }
+  if (!isLive()) {
+    return demoCall(method, args);
+  }
+  let payload = { action: method, pin: cfg.pin || '', actor: cfg.actor || '' };
+  if (method === 'lookup' || method === 'history') payload.q = String(args[0] || '');
+  else if (method === 'addCount') { payload.p = args[0]; payload.amount = args[1]; payload.id = args[2]; }
+  else if (method === 'undoCount') { payload.ref = args[0]; payload.id = args[1]; }
+
+  const res = await fetch(cfg.apiUrl.trim(), {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload)
+  });
+  const text = await res.text();
+  let json;
+  try { json = JSON.parse(text); } catch {
+    throw Error('เชื่อมต่อ Apps Script ไม่สำเร็จ กรุณาตรวจสอบว่า Deploy Web App ตั้งสิทธิ์เป็น Anyone แล้ว');
+  }
+  if (!json.ok) {
+    if (json.needPin) openSettings('กรุณากรอกรหัส PIN ที่ถูกต้อง');
+    throw Error(json.error || 'เกิดข้อผิดพลาดจากเซิร์ฟเวอร์');
+  }
+  return json.data;
+}
+
+function updateModeBadge() {
+  const live = isLive();
+  $('mode').textContent = live ? 'Google Sheet · BL' : 'โหมดทดลอง';
+  $('mode').classList.toggle('live', live);
+  $('demoBanner').classList.toggle('hide', live);
+}
+
+function status(id, msg, type = '') {
+  $(id).textContent = msg;
+  $(id).className = 'status' + (type ? ' ' + type : '');
+}
+function el(tag, cls, txt) {
+  const a = document.createElement(tag);
+  if (cls) a.className = cls;
+  if (txt !== undefined) a.textContent = txt;
+  return a;
+}
+function busySet(v) {
+  busy = v;
+  for (const id of ['saveBtn', 'scanBtn', 'manualBtn', 'searchInput', 'amount', 'plus', 'minus', 'captureInput', 'photoInput', 'liveScanBtn']) {
+    if ($(id)) $(id).disabled = v;
+  }
+  document.querySelectorAll('#searchForm button,.quick button,.keypad button,.undo-btn,.result').forEach(b => b.disabled = v);
+}
+
+function scanBeep() {
+  if (!scanSoundOn) return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!scanAudioCtx) scanAudioCtx = new AC();
+    if (scanAudioCtx.state === 'suspended') scanAudioCtx.resume();
+    const o = scanAudioCtx.createOscillator(), g = scanAudioCtx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(1800, scanAudioCtx.currentTime);
+    g.gain.setValueAtTime(0.18, scanAudioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, scanAudioCtx.currentTime + 0.11);
+    o.connect(g); g.connect(scanAudioCtx.destination);
+    o.start(); o.stop(scanAudioCtx.currentTime + 0.12);
+  } catch {}
+}
+function scanVibrate() { try { navigator.vibrate?.(70); } catch {} }
+function scanFormats() {
+  const F = window.Html5QrcodeSupportedFormats;
+  if (!F) return undefined;
+  return [F.EAN_13, F.EAN_8, F.UPC_A, F.UPC_E, F.CODE_128, F.CODE_39, F.ITF, F.QR_CODE].filter(Boolean);
+}
+function getScanTrack() {
+  const v = document.querySelector('#reader video');
+  return v && v.srcObject ? v.srcObject.getVideoTracks()[0] : null;
+}
+function checkScanTorch() {
+  const t = getScanTrack();
+  const c = t && typeof t.getCapabilities === 'function' ? t.getCapabilities() : null;
+  $('torchBtn').classList.toggle('hide', !(c && c.torch));
+  scanTorchOn = false;
+  $('torchBtn').classList.remove('on');
+}
+async function toggleScanTorch() {
+  const t = getScanTrack();
+  if (!t) return;
+  try {
+    scanTorchOn = !scanTorchOn;
+    await t.applyConstraints({ advanced: [{ torch: scanTorchOn }] });
+    $('torchBtn').classList.toggle('on', scanTorchOn);
+  } catch {
+    scanTorchOn = false;
+    $('torchBtn').classList.remove('on');
+  }
+}
+
+function setLookupMode(mode) {
+  const camera = mode === 'camera';
+  $('manualBtn').classList.toggle('active', !camera);
+  $('scanBtn').classList.toggle('active', camera);
+  $('manualBtn').setAttribute('aria-pressed', String(!camera));
+  $('scanBtn').setAttribute('aria-pressed', String(camera));
+  $('lookupSearch').classList.toggle('hide', camera);
+}
+function cameraError(msg) { $('cameraError').textContent = msg || ''; }
+
+async function releaseScanner() {
+  if (!scanner) return;
+  const old = scanner;
+  scanner = null;
+  $('camReticle').classList.add('hide');
+  $('torchBtn').classList.add('hide');
+  $('torchBtn').classList.remove('on');
+  scanTorchOn = false;
+  try { if (scanning || old.isScanning) await old.stop(); } catch {}
+  scanning = false;
+  try { old.clear(); } catch {}
+}
+async function stopCamera() {
+  setLookupMode('manual');
+  await releaseScanner();
+  $('cameraBox').classList.remove('on');
+  $('camIdle').classList.remove('hide');
+  cameraError('');
+}
+function resultBarcode(decoded) {
+  const code = String(decoded || '').trim();
+  if (!code || code.length > 200 || /[\x00-\x1f]/.test(code)) {
+    cameraError('อ่าน Barcode ไม่สำเร็จ กรุณาลองใหม่');
+    return;
+  }
+  scanBeep();
+  scanVibrate();
+  stopCamera();
+  $('searchInput').value = code;
+  search(code);
+}
+async function startCamera() {
+  if (busy || imageReading || liveStarting) return;
+  setLookupMode('camera');
+  $('cameraBox').classList.add('on');
+  if (scanning) {
+    await releaseScanner();
+    $('camIdle').classList.remove('hide');
+    $('camIdle').textContent = 'หยุดกล้องแล้ว กดปุ่มเพื่อเปิดใหม่';
+    $('liveScanBtn').textContent = '📡 เปิดกล้องสแกนสด';
+    return;
+  }
+  if (!window.Html5Qrcode) {
+    cameraError('โหลดตัวสแกนไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ต');
+    return;
+  }
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC && !scanAudioCtx) scanAudioCtx = new AC();
+    if (scanAudioCtx && scanAudioCtx.state === 'suspended') scanAudioCtx.resume();
+  } catch {}
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    $('camIdle').textContent = 'ไม่สามารถเปิดกล้องสดในเบราว์เซอร์นี้ได้ กรุณาถ่ายภาพ Barcode ด้านล่าง';
+    cameraError('หากเปิดอยู่ใน iframe หรือแอป LINE ให้เปิด URL นี้โดยตรงใน Safari / Chrome');
+    return;
+  }
+  liveStarting = true;
+  $('liveScanBtn').textContent = 'กำลังเปิดกล้อง...';
+  $('camIdle').classList.remove('hide');
+  $('camIdle').textContent = 'กำลังเปิดกล้องหลัง...';
+  cameraError('');
+  let handling = false;
+  try {
+    await releaseScanner();
+    scanner = new Html5Qrcode('reader', {
+      formatsToSupport: scanFormats(),
+      experimentalFeatures: { useBarCodeDetectorIfSupported: true },
+      verbose: false
+    });
+    const current = scanner;
+    await current.start(
+      { facingMode: 'environment' },
+      {
+        fps: 15,
+        aspectRatio: 1.333,
+        qrbox: (w, h) => ({ width: Math.floor(Math.min(w * 0.84, 340)), height: Math.floor(h * 0.48) })
+      },
+      async decoded => {
+        if (handling) return;
+        handling = true;
+        await releaseScanner();
+        resultBarcode(decoded);
+      },
+      () => {}
+    );
+    if (scanner === current) {
+      scanning = true;
+      $('camIdle').classList.add('hide');
+      $('camReticle').classList.remove('hide');
+      $('liveScanBtn').textContent = '⏹ หยุดกล้อง';
+      checkScanTorch();
+      cameraError('จัดเส้น Barcode ให้อยู่ในกรอบสีฟ้า');
+    }
+  } catch (e) {
+    await releaseScanner();
+    $('camIdle').classList.remove('hide');
+    $('camIdle').textContent = 'เปิดกล้องสดไม่ได้ กรุณาอนุญาตสิทธิ์กล้อง หรือใช้ถ่ายภาพแทน';
+    $('liveScanBtn').textContent = '📡 ลองเปิดกล้องใหม่';
+    cameraError('เปิดกล้องสดไม่ได้: ' + String(e?.message || e).slice(0, 140));
+  } finally {
+    liveStarting = false;
+  }
+}
+async function readPhoto(input) {
+  const file = input.files && input.files[0];
+  input.value = '';
+  if (!file || busy || imageReading || liveStarting) return;
+  setLookupMode('camera');
+  $('cameraBox').classList.add('on');
+  if (!window.Html5Qrcode) { cameraError('โหลดตัวอ่าน Barcode ไม่ได้'); return; }
+  imageReading = true;
+  cameraError('กำลังอ่าน Barcode จากภาพ...');
+  try {
+    await releaseScanner();
+    scanner = new Html5Qrcode('reader', { formatsToSupport: scanFormats(), verbose: false });
+    const decoded = await scanner.scanFile(file, false);
+    await releaseScanner();
+    resultBarcode(decoded);
+  } catch {
+    await releaseScanner();
+    cameraError('ไม่พบ Barcode ในภาพ กรุณาถ่ายให้ชัดและมีแสงเพียงพอ');
+  } finally {
+    imageReading = false;
+  }
+}
+
+function project() {
+  const n = Number($('amount').value);
+  const ok = selected && selected.valid && Number.isFinite(n) && n > 0 && n <= 1000000 && Math.abs(n * 1000 - Math.round(n * 1000)) <= 1e-6;
+  $('projected').textContent = ok ? fmt(selected.bl + n) + ' ' + selected.unit : '—';
+  $('saveLabel').textContent = ok ? 'บันทึก +' + fmt(n) + ' ' + selected.unit : 'บันทึกเพิ่มยอด BL';
+  $('saveBtn').disabled = busy || !ok;
+  document.querySelectorAll('[data-qty]').forEach(b => b.classList.toggle('active', Number(b.dataset.qty) === n));
+}
+function select(p) {
+  selected = p; request = null;
+  $('results').replaceChildren();
+  $('selection').classList.remove('hide');
+  $('productName').textContent = p.name;
+  $('productMeta').textContent = `Barcode: ${p.barcode} · SAP: ${p.material} · แถว ${p.row}`;
+  $('currentBL').textContent = p.valid ? fmt(p.bl) + ' ' + p.unit : 'ตรวจสอบยอดเดิม';
+  $('amount').value = 1; keypadFresh = true; project();
+  status('saveStatus', '');
+  if (!p.valid) status('saveStatus', 'ยอด BL เดิมไม่ใช่ตัวเลข กรุณาตรวจสอบชีต', 'err');
+  if (historyScope === 'selected') { setHistoryScope('selected', false); refreshHistory(); }
+}
+async function search(q) {
+  if (busy) return;
+  q = String(q).trim();
+  if (!q) return;
+  const seq = ++searchSeq;
+  selected = null; request = null;
+  $('selection').classList.add('hide');
+  $('results').replaceChildren();
+  status('saveStatus', '');
+  status('searchStatus', 'กำลังค้นหา...');
+  try {
+    const rows = await call('lookup', q);
+    if (seq !== searchSeq) return;
+    if (!rows.length) { status('searchStatus', 'ไม่พบสินค้า กรุณาตรวจสอบ Barcode', 'err'); return; }
+    if (rows.length === 1) { status('searchStatus', 'พบสินค้าแล้ว', 'ok'); select(rows[0]); return; }
+    status('searchStatus', `พบ ${rows.length} รายการ กรุณาเลือกสินค้า`);
+    rows.forEach(p => {
+      const b = el('button', 'result', p.name);
+      b.append(el('small', '', `${p.barcode} · ${p.material} · แถว ${p.row} · BL ${p.valid ? fmt(p.bl) : '—'}`));
+      b.onclick = () => select(p);
+      $('results').append(b);
+    });
+  } catch (e) {
+    if (seq === searchSeq) status('searchStatus', e.message, 'err');
+  }
+}
+function setHistoryScope(scope, update = true) {
+  historyScope = scope;
+  const p = selected;
+  $('allHistory').classList.toggle('active', scope === 'all');
+  $('selectedHistory').classList.toggle('active', scope === 'selected');
+  $('historyFilter').value = scope === 'selected' && p ? p.barcode : '';
+  if (update) refreshHistory();
+}
+async function refreshHistory() {
+  const seq = ++historySeq;
+  const q = $('historyFilter').value;
+  const p = selected;
+  try {
+    let rows = await call('history', q);
+    if (historyScope === 'selected' && p) {
+      rows = rows.filter(a => a.material === p.material && a.name === p.name && a.barcode === p.barcode);
+    }
+    if (seq !== historySeq) return;
+    $('historyStatus').textContent = rows.length ? `แสดง ${rows.length} รายการล่าสุด` : '';
+    const list = $('historyList');
+    list.replaceChildren();
+    if (!rows.length) { list.append(el('div', 'empty', 'ยังไม่มีประวัติการบันทึก')); return; }
+    rows.forEach(a => {
+      const card = el('article', 'entry' + (a.action === 'UNDO' ? ' undo-entry' : '') + (a.reversed ? ' reversed-entry' : ''));
+      const top = el('div', 'entrytop');
+      const t = new Date(a.time);
+      top.append(
+        el('span', 'entrytime', Number.isNaN(t.getTime()) ? a.time : t.toLocaleString('th-TH', { timeZone: 'Asia/Bangkok' })),
+        el('span', 'delta' + (a.delta < 0 ? ' undo' : ''), (a.delta > 0 ? '+' : '') + fmt(a.delta))
+      );
+      card.append(top, el('h3', '', a.name), el('div', 'small', `${a.barcode} · แถว ${a.row} · ${a.actor || 'ไม่ระบุบัญชี'}`));
+      const bottom = el('div', 'entry-bottom');
+      bottom.append(el('span', 'balance', `${fmt(a.before)} → ${fmt(a.after)} BL`));
+      if (a.action === 'ADD' && !a.reversed) {
+        const b = el('button', 'undo-btn', 'ย้อนรายการ');
+        b.disabled = busy;
+        b.onclick = () => undo(a);
+        bottom.append(b);
+      } else {
+        bottom.append(el('span', 'reversed', a.reversed ? 'ย้อนแล้ว' : 'รายการหักคืน'));
+      }
+      card.append(bottom);
+      list.append(card);
+    });
+  } catch (e) {
+    if (seq === historySeq) $('historyStatus').textContent = e.message;
+  }
+}
+async function syncSelected() {
+  if (!selected) return;
+  const p = selected;
+  const found = await call('lookup', p.barcode);
+  const current = found.find(x => x.material === p.material && x.name === p.name && x.barcode === p.barcode);
+  if (current) {
+    selected = current;
+    $('currentBL').textContent = selected.valid ? fmt(selected.bl) + ' ' + selected.unit : 'ตรวจสอบยอดเดิม';
+    project();
+  }
+}
+async function save() {
+  if (busy || !selected) return;
+  const n = Number($('amount').value);
+  if (!selected.valid || !Number.isFinite(n) || n <= 0 || n > 1000000 || Math.abs(n * 1000 - Math.round(n * 1000)) > 1e-6) {
+    status('saveStatus', 'กรุณากรอกจำนวนมากกว่า 0 ไม่เกิน 3 ตำแหน่งทศนิยม', 'err');
+    return;
+  }
+  const key = JSON.stringify([selected.material, selected.name, selected.barcode, n]);
+  if (!request || request.key !== key) request = { key, id: uuid() };
+  busySet(true);
+  status('saveStatus', 'กำลังบันทึก...');
+  try {
+    const a = await call('addCount', selected, n, request.id);
+    request = null; $('amount').value = 1; keypadFresh = true;
+    selected.bl = a.after;
+    $('currentBL').textContent = fmt(a.after) + ' ' + selected.unit;
+    project();
+    status('saveStatus', `บันทึกสำเร็จ +${fmt(a.delta)} | ${fmt(a.before)} → ${fmt(a.after)}`, 'ok');
+    await Promise.allSettled([refreshHistory(), syncSelected()]);
+  } catch (e) {
+    status('saveStatus', e.message + ' — หากไม่แน่ใจให้กดบันทึกซ้ำด้วยจำนวนเดิม', 'err');
+  } finally {
+    busySet(false);
+    project();
+  }
+}
+async function askUndo(a) {
+  const dlg = $('undoDialog');
+  const detail = `หัก ${fmt(a.delta)} จากยอด BL ปัจจุบันของ ${a.name} โดยประวัติเดิมยังคงอยู่`;
+  if (!dlg.showModal) return confirm(detail);
+  $('undoDetails').textContent = detail;
+  dlg.returnValue = 'cancel';
+  return new Promise(resolve => {
+    dlg.addEventListener('close', () => resolve(dlg.returnValue === 'confirm'), { once: true });
+    dlg.showModal();
+  });
+}
+async function undo(a) {
+  if (busy || !await askUndo(a)) return;
+  busySet(true);
+  try {
+    const id = undoRequests[a.id] || (undoRequests[a.id] = uuid());
+    const rec = await call('undoCount', a.id, id);
+    delete undoRequests[a.id];
+    status('saveStatus', `ย้อนรายการสำเร็จ ${fmt(rec.delta)} | ${fmt(rec.before)} → ${fmt(rec.after)}`, 'ok');
+    await Promise.allSettled([refreshHistory(), syncSelected()]);
+  } catch (e) {
+    status('saveStatus', e.message, 'err');
+    await refreshHistory();
+  } finally {
+    busySet(false);
+    project();
+  }
+}
+
+function openSettings(msg = '') {
+  $('apiUrlInput').value = cfg.apiUrl || '';
+  $('staffNameInput').value = cfg.actor || '';
+  $('pinInput').value = cfg.pin || '';
+  status('settingsStatus', msg, msg ? 'err' : '');
+  $('settingsDialog').showModal?.();
+}
+async function saveSettings() {
+  const url = $('apiUrlInput').value.trim();
+  const actor = $('staffNameInput').value.trim();
+  const pin = $('pinInput').value.trim();
+  if (url && !/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec/.test(url)) {
+    status('settingsStatus', 'URL ต้องขึ้นต้นด้วย https://script.google.com/macros/s/.../exec', 'err');
+    return;
+  }
+  cfg = { apiUrl: url, actor, pin };
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(cfg)); } catch {}
+  updateModeBadge();
+  if (!url) {
+    status('settingsStatus', 'สลับเป็นโหมดทดลองแล้ว', 'ok');
+    await refreshHistory();
+    return;
+  }
+  status('settingsStatus', 'กำลังทดสอบเชื่อมต่อ...');
+  try {
+    await call('ping');
+    status('settingsStatus', 'เชื่อมต่อ Google Sheet สำเร็จ!', 'ok');
+    await refreshHistory();
+    setTimeout(() => $('settingsDialog').close?.(), 600);
+  } catch (e) {
+    status('settingsStatus', e.message, 'err');
+  }
+}
+
+// Wire events
+updateModeBadge();
+if (!isLive()) $('searchInput').value = '8850231800069';
+$('settingsBtn').onclick = () => openSettings();
+$('setupApiBtn').onclick = () => openSettings();
+$('closeSettingsBtn').onclick = () => $('settingsDialog').close?.();
+$('saveSettingsBtn').onclick = saveSettings;
+$('searchForm').onsubmit = e => { e.preventDefault(); search($('searchInput').value); };
+$('scanBtn').onclick = startCamera;
+$('liveScanBtn').onclick = startCamera;
+$('manualBtn').onclick = stopCamera;
+$('stopBtn').onclick = stopCamera;
+$('torchBtn').onclick = toggleScanTorch;
+$('soundBtn').onclick = () => {
+  scanSoundOn = !scanSoundOn;
+  $('soundBtn').classList.toggle('on', scanSoundOn);
+  $('soundBtn').textContent = scanSoundOn ? '🔊' : '🔇';
+};
+$('nextScanBtn').onclick = () => {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  startCamera();
+};
+$('captureInput').onchange = () => readPhoto($('captureInput'));
+$('photoInput').onchange = () => readPhoto($('photoInput'));
+$('amount').oninput = () => { keypadFresh = false; project(); };
+document.querySelectorAll('[data-key]').forEach(b => b.onclick = () => {
+  if (busy || !selected) return;
+  const k = b.dataset.key, field = $('amount');
+  let raw = String(field.value || '');
+  if (k === 'clear') raw = '';
+  else if (k === 'back') raw = keypadFresh ? '' : raw.slice(0, -1);
+  else raw = (keypadFresh ? '' : raw) + k;
+  keypadFresh = false;
+  if (raw === '' || Number(raw) <= 1000000) field.value = raw;
+  project();
+});
+$('minus').onclick = () => { keypadFresh = false; $('amount').value = Math.max(1, Number($('amount').value) - 1); project(); };
+$('plus').onclick = () => { keypadFresh = false; $('amount').value = Number($('amount').value) + 1; project(); };
+document.querySelectorAll('[data-qty]').forEach(b => b.onclick = () => { keypadFresh = true; $('amount').value = b.dataset.qty; project(); });
+$('saveBtn').onclick = save;
+$('refreshBtn').onclick = () => { refreshHistory(); syncSelected().catch(() => {}); };
+let timer;
+$('historyFilter').oninput = () => {
+  historyScope = 'all';
+  $('allHistory').classList.add('active');
+  $('selectedHistory').classList.remove('active');
+  clearTimeout(timer);
+  timer = setTimeout(refreshHistory, 200);
+};
+$('allHistory').onclick = () => setHistoryScope('all');
+$('selectedHistory').onclick = () => {
+  if (selected) setHistoryScope('selected');
+  else $('historyStatus').textContent = 'กรุณาเลือกสินค้าก่อน';
+};
+function tab(t) {
+  $('appGrid').dataset.tab = t;
+  $('navScan').classList.toggle('active', t === 'scan');
+  $('navHistory').classList.toggle('active', t === 'history');
+  $('navScan').setAttribute('aria-pressed', String(t === 'scan'));
+  $('navHistory').setAttribute('aria-pressed', String(t === 'history'));
+  if (t === 'history') { stopCamera(); refreshHistory(); }
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+$('navScan').onclick = () => tab('scan');
+$('navHistory').onclick = () => tab('history');
+refreshHistory();
+if (!isLive()) search($('searchInput').value);
+window.addEventListener('pagehide', () => { if (scanning) stopCamera(); });
+</script>
+</body>
+</html>
