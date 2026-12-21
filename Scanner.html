@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#078bbf">
+<title>HarborLand | สแกน Barcode สินค้า</title>
+<script defer src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<style>
+:root{--ink:#12446b;--blue:#078bbf;--orange:#ff7036;--yellow:#ffe07d;--good:#168153;--line:#c4e6f2}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,'Segoe UI',sans-serif;background:#e6f9fc;color:var(--ink);background-image:radial-gradient(#bce8f0 1.2px,transparent 1.2px);background-size:25px 25px;min-height:100dvh}
+main{max-width:520px;margin:auto;padding:16px 14px calc(36px + env(safe-area-inset-bottom,0px))}
+.head{background:linear-gradient(130deg,#23b7de,#078bbf 65%,#067fb1);border-radius:20px;color:#fff;padding:15px 18px;box-shadow:0 5px 0 #8ad9eb,0 10px 22px #0588bd28;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.head-title{font-size:20px;font-weight:900;letter-spacing:-.4px;line-height:1.2}
+.head-sub{font-size:11px;color:#dcf5ff;font-weight:650}
+.head-badge{background:#fff0a0;color:#0a4a6a;font-size:11px;font-weight:850;padding:5px 10px;border-radius:100px;border:1px solid #f7df68;white-space:nowrap}
+.line-warn{background:#fff4e5;border:2px solid #ffb74d;color:#8a4600;border-radius:16px;padding:12px 14px;margin:14px 0 0;font-size:13px;font-weight:700;display:flex;flex-direction:column;gap:8px}
+.line-warn a{display:inline-block;text-align:center;background:#ff7036;color:#fff;text-decoration:none;font-weight:850;padding:10px 12px;border-radius:12px}
+.box{background:#fff;border:2px solid var(--line);border-radius:22px;padding:14px;margin:14px 0;box-shadow:0 4px 0 #c6e8f2}
+.toolbar{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;margin-bottom:10px}
+button,label.btn{font:inherit;font-weight:850;display:flex;align-items:center;justify-content:center;gap:6px;text-align:center;border:0;border-radius:14px;padding:12px 12px;width:100%;background:#e0f6fc;color:#0c7dac;cursor:pointer;touch-action:manipulation;transition:transform .12s,background .15s}
+button:active:not(:disabled),label.btn:active{transform:scale(.97)}
+button.primary{background:linear-gradient(180deg,#ff8553,#ff6032);color:#fff;box-shadow:0 4px 0 #cf4e25}
+button.icon-btn{width:46px;height:46px;padding:0;background:#eef8fc;border:1.5px solid #bce4f2;color:#0c7dac;font-size:19px}
+button.icon-btn.on{background:#fff3c4;border-color:#f5c542;color:#996500}
+button:disabled{opacity:.48;cursor:not-allowed}
+.viewport{position:relative;width:100%;min-height:240px;background:#0a2538;border-radius:16px;overflow:hidden;border:2px solid #0e7ea8;display:flex;align-items:center;justify-content:center}
+#reader{width:100%;overflow:hidden}
+#reader video{width:100%!important;height:auto!important;display:block;object-fit:cover}
+#reader>div:first-child{border:0!important}
+#qr-shaded-region{border-color:rgba(10,37,56,.45)!important}
+.reticle{position:absolute;inset:0;pointer-events:none;display:flex;align-items:center;justify-content:center}
+.reticle-frame{position:relative;width:82%;height:46%;max-width:340px;border-radius:12px;box-shadow:0 0 0 999px rgba(7,28,44,.22)}
+.reticle-frame span{position:absolute;width:24px;height:24px;border:4px solid #35e8ff}
+.c1{top:-2px;left:-2px;border-right:0!important;border-bottom:0!important;border-top-left-radius:10px}
+.c2{top:-2px;right:-2px;border-left:0!important;border-bottom:0!important;border-top-right-radius:10px}
+.c3{bottom:-2px;left:-2px;border-right:0!important;border-top:0!important;border-bottom-left-radius:10px}
+.c4{bottom:-2px;right:-2px;border-left:0!important;border-top:0!important;border-bottom-right-radius:10px}
+.laser{position:absolute;left:6%;right:6%;height:3px;background:linear-gradient(90deg,transparent,#ff6a33,#ffe27a,#ff6a33,transparent);border-radius:99px;box-shadow:0 0 12px #ff7036;animation:scanline 1.8s ease-in-out infinite}
+@keyframes scanline{0%,100%{top:12%}50%{top:86%}}
+.idle-msg{color:#b7e5f7;font-size:13px;font-weight:700;text-align:center;padding:20px}
+.sub-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+label.btn{position:relative;overflow:hidden;font-size:13px;padding:11px 8px;border:1.5px solid #bce4f2;background:#f2fbfe}
+label.btn input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
+.status{white-space:pre-wrap;color:#0e6c94;background:#effaff;border-radius:12px;padding:9px 11px;font-size:13px;font-weight:650;margin-top:10px;text-align:center}
+.status:empty{display:none}
+.status.ok{color:#146c43;background:#e6f6ed}
+.status.err{color:#a12c2c;background:#fff0f0}
+.done-box{border-color:#82d9ac;background:#f4fff9}
+#result{width:100%;text-align:center;border:2px solid #82d9ac;background:#fff;padding:13px;border-radius:14px;font-size:22px;font-weight:900;color:#0d5377;margin:8px 0 10px;letter-spacing:.5px}
+.note{font-size:12px;color:#5a8196;margin:8px 0 0;text-align:center}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <div class="head">
+    <div>
+      <div class="head-title">HarborLand · BL Scanner</div>
+      <div class="head-sub">สแกน Barcode เช็คสินค้าด้วยกล้องหลัง</div>
+    </div>
+    <span class="head-badge">LIVE SCAN</span>
+  </div>
+
+  <div id="lineWarn" class="line-warn hide">
+    <span>เปิดอยู่ในแอป LINE ซึ่งอาจบล็อกสิทธิ์กล้อง กรุณากดเปิดในเบราว์เซอร์ Safari / Chrome เพื่อสแกนสด</span>
+    <a id="openExternalBtn" href="#">เปิดใน Safari / Chrome</a>
+  </div>
+
+  <div class="box">
+    <div class="toolbar">
+      <button class="primary" id="startBtn">เปิดกล้องสแกนเนอร์</button>
+      <button class="icon-btn hide" id="torchBtn" type="button" title="ไฟฉาย" aria-label="เปิดปิดไฟฉาย">🔦</button>
+      <button class="icon-btn on" id="soundBtn" type="button" title="เสียงบี๊บ" aria-label="เปิดปิดเสียงสแกน">🔊</button>
+    </div>
+
+    <div class="viewport">
+      <div id="reader"></div>
+      <div class="idle-msg" id="idleMsg">กด “เปิดกล้องสแกนเนอร์” แล้วนำเส้น Barcode เข้าในกรอบ</div>
+      <div class="reticle hide" id="reticle">
+        <div class="reticle-frame">
+          <span class="c1"></span><span class="c2"></span><span class="c3"></span><span class="c4"></span>
+          <div class="laser"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sub-actions">
+      <label class="btn" id="captureLabel">📷 ถ่ายภาพ Barcode<input type="file" id="captureInput" accept="image/*" capture="environment"></label>
+      <label class="btn" id="photoLabel">🖼️ เลือกรูปจากเครื่อง<input type="file" id="photoInput" accept="image/*"></label>
+    </div>
+    <div id="status" class="status" role="status"></div>
+  </div>
+
+  <div id="done" class="box done-box hide">
+    <strong>✅ สแกนได้รหัสสินค้า</strong>
+    <input readonly id="result" aria-label="รหัส Barcode ที่สแกนได้">
+    <button class="primary" id="sendBtn" style="margin-bottom:8px">ส่งรหัสกลับไปหน้าตรวจนับ</button>
+    <div class="sub-actions">
+      <button id="copyBtn" type="button">📋 คัดลอกรหัส</button>
+      <button id="rescanBtn" type="button">🔄 สแกนใหม่</button>
+    </div>
+    <button id="closeBtn" type="button" style="margin-top:8px">กลับไปหน้าตรวจนับ</button>
+    <p class="note">หากส่งกลับอัตโนมัติไม่ได้ ให้คัดลอกรหัสแล้วนำไปวางในช่องค้นหา</p>
+  </div>
+</main>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const params = new URLSearchParams(location.hash.slice(1));
+const nonce = params.get('nonce') || '';
+let allowedOrigin = '';
+try {
+  const u = new URL(params.get('origin') || '');
+  if (u.protocol === 'https:' && (u.hostname === 'script.google.com' || u.hostname.endsWith('.googleusercontent.com')) && /^[a-zA-Z0-9-]{12,100}$/.test(nonce)) {
+    allowedOrigin = u.origin;
+  }
+} catch {}
+
+// LINE in-app browser warning
+if (/Line\//i.test(navigator.userAgent)) {
+  $('lineWarn').classList.remove('hide');
+  const extUrl = new URL(location.href);
+  extUrl.searchParams.set('openExternalBrowser', '1');
+  $('openExternalBtn').href = extUrl.toString();
+}
+
+let scanner = null, scanning = false, loading = false, code = '', torchOn = false, soundOn = true, audioCtx = null;
+
+function setStatus(msg, type = '') {
+  $('status').textContent = msg || '';
+  $('status').className = 'status' + (type ? ' ' + type : '');
+}
+function disableControls(v) {
+  loading = v;
+  $('startBtn').disabled = v;
+  $('captureInput').disabled = v;
+  $('photoInput').disabled = v;
+}
+function beep() {
+  if (!soundOn) return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(1800, audioCtx.currentTime);
+    gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.11);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.12);
+  } catch {}
+}
+function vibrate() {
+  try { navigator.vibrate?.(70); } catch {}
+}
+function getFormats() {
+  const F = window.Html5QrcodeSupportedFormats;
+  if (!F) return undefined;
+  return [F.EAN_13, F.EAN_8, F.UPC_A, F.UPC_E, F.CODE_128, F.CODE_39, F.ITF, F.QR_CODE].filter(Boolean);
+}
+function getVideoTrack() {
+  const v = document.querySelector('#reader video');
+  return v && v.srcObject ? v.srcObject.getVideoTracks()[0] : null;
+}
+function checkTorchSupport() {
+  const track = getVideoTrack();
+  const caps = track && typeof track.getCapabilities === 'function' ? track.getCapabilities() : null;
+  const supported = !!(caps && caps.torch);
+  $('torchBtn').classList.toggle('hide', !supported);
+  torchOn = false;
+  $('torchBtn').classList.remove('on');
+}
+async function toggleTorch() {
+  const track = getVideoTrack();
+  if (!track) return;
+  try {
+    torchOn = !torchOn;
+    await track.applyConstraints({ advanced: [{ torch: torchOn }] });
+    $('torchBtn').classList.toggle('on', torchOn);
+  } catch {
+    torchOn = false;
+    $('torchBtn').classList.remove('on');
+  }
+}
+async function release() {
+  if (!scanner) return;
+  const old = scanner;
+  scanner = null;
+  torchOn = false;
+  $('torchBtn').classList.add('hide');
+  $('torchBtn').classList.remove('on');
+  $('reticle').classList.add('hide');
+  try { if (scanning || old.isScanning) await old.stop(); } catch {}
+  scanning = false;
+  try { old.clear(); } catch {}
+}
+function send() {
+  if (!code) return;
+  if (window.opener && allowedOrigin) {
+    try {
+      window.opener.postMessage({ type: 'hbl-barcode-result', nonce, barcode: code }, allowedOrigin);
+      setStatus('ส่งรหัสกลับหน้าตรวจนับแล้ว', 'ok');
+    } catch {
+      setStatus('ส่งรหัสอัตโนมัติไม่ได้ กรุณากดคัดลอกรหัส', 'err');
+    }
+  } else {
+    setStatus('ไม่พบหน้าตรวจนับต้นทาง กรุณากดคัดลอกรหัส');
+  }
+}
+async function found(value) {
+  if (code) return;
+  code = String(value || '').trim();
+  if (!code || code.length > 200 || /[\x00-\x1f]/.test(code)) {
+    code = '';
+    setStatus('รหัสไม่ถูกต้อง กรุณาสแกนใหม่', 'err');
+    return;
+  }
+  beep();
+  vibrate();
+  await release();
+  $('idleMsg').classList.remove('hide');
+  $('idleMsg').textContent = 'อ่านรหัสสำเร็จ: ' + code;
+  $('result').value = code;
+  $('done').classList.remove('hide');
+  $('startBtn').textContent = 'สแกนสินค้าใหม่';
+  disableControls(false);
+  send();
+}
+async function start() {
+  if (loading) return;
+  if (!window.Html5Qrcode) {
+    setStatus('โหลดตัวสแกนไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ต', 'err');
+    return;
+  }
+  // Prime Web Audio on user gesture for iOS Safari
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC && !audioCtx) audioCtx = new AC();
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  } catch {}
+
+  if (scanning) {
+    await release();
+    $('idleMsg').classList.remove('hide');
+    $('idleMsg').textContent = 'หยุดกล้องแล้ว กดปุ่มเพื่อเริ่มสแกนใหม่';
+    $('startBtn').textContent = 'เปิดกล้องสแกนเนอร์';
+    setStatus('');
+    return;
+  }
+  code = '';
+  $('done').classList.add('hide');
+  disableControls(true);
+  setStatus('กำลังเปิดกล้องหลัง...');
+  try {
+    await release();
+    const formats = getFormats();
+    scanner = new Html5Qrcode('reader', {
+      formatsToSupport: formats,
+      experimentalFeatures: { useBarCodeDetectorIfSupported: true },
+      verbose: false
+    });
+    const current = scanner;
+    await current.start(
+      { facingMode: 'environment' },
+      {
+        fps: 15,
+        aspectRatio: 1.333,
+        qrbox: (w, h) => ({ width: Math.floor(Math.min(w * 0.84, 340)), height: Math.floor(h * 0.46) })
+      },
+      v => found(v),
+      () => {}
+    );
+    if (scanner === current) {
+      scanning = true;
+      $('idleMsg').classList.add('hide');
+      $('reticle').classList.remove('hide');
+      $('startBtn').textContent = 'หยุดกล้อง';
+      checkTorchSupport();
+      setStatus('จัดเส้น Barcode ให้อยู่ในกรอบสีฟ้า');
+    }
+  } catch (e) {
+    await release();
+    $('idleMsg').classList.remove('hide');
+    $('startBtn').textContent = 'เปิดกล้องสแกนเนอร์';
+    setStatus('เปิดกล้องไม่ได้ กรุณาอนุญาตสิทธิ์กล้อง หรือใช้ปุ่มถ่ายภาพ Barcode แทน: ' + String(e?.message || e).slice(0, 140), 'err');
+  } finally {
+    disableControls(false);
+  }
+}
+async function scanFromFile(input) {
+  const file = input.files?.[0];
+  input.value = '';
+  if (!file || loading) return;
+  if (!window.Html5Qrcode) {
+    setStatus('โหลดตัวสแกนไม่ได้', 'err');
+    return;
+  }
+  code = '';
+  $('done').classList.add('hide');
+  disableControls(true);
+  setStatus('กำลังอ่าน Barcode จากภาพ...');
+  try {
+    await release();
+    const formats = getFormats();
+    scanner = new Html5Qrcode('reader', { formatsToSupport: formats, verbose: false });
+    const v = await scanner.scanFile(file, false);
+    await found(v);
+  } catch {
+    await release();
+    setStatus('ไม่พบ Barcode ในภาพ กรุณาถ่ายให้ชัดและมีแสงเพียงพอ', 'err');
+  } finally {
+    disableControls(false);
+  }
+}
+
+$('startBtn').onclick = start;
+$('rescanBtn').onclick = start;
+$('torchBtn').onclick = toggleTorch;
+$('soundBtn').onclick = () => {
+  soundOn = !soundOn;
+  $('soundBtn').classList.toggle('on', soundOn);
+  $('soundBtn').textContent = soundOn ? '🔊' : '🔇';
+};
+$('captureInput').onchange = () => scanFromFile($('captureInput'));
+$('photoInput').onchange = () => scanFromFile($('photoInput'));
+$('sendBtn').onclick = send;
+$('copyBtn').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(code);
+    setStatus('คัดลอกรหัสแล้ว กลับไปวางในหน้าตรวจนับได้เลย', 'ok');
+  } catch {
+    $('result').focus();
+    $('result').select();
+    setStatus('กรุณาคัดลอกตัวเลขจากช่องด้านบน');
+  }
+};
+$('closeBtn').onclick = () => {
+  window.close();
+  setStatus('หากแท็บไม่ปิด ให้สลับกลับไปยังแท็บตรวจนับด้วยตนเอง');
+};
+window.addEventListener('message', e => {
+  if (e.origin === allowedOrigin && e.source === window.opener && e.data?.type === 'hbl-barcode-ack' && e.data.nonce === nonce) {
+    setStatus('หน้าตรวจนับได้รับรหัสแล้ว', 'ok');
+    window.close();
+  }
+});
+window.addEventListener('pagehide', release);
+</script>
+</body>
+</html>
